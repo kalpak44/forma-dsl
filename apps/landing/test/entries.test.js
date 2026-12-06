@@ -33,11 +33,11 @@ test('the legal sheets get the shell, and nothing that needs a GPU', async () =>
   assert.equal(page.document.querySelector('canvas'), null);
 });
 
-test('the landing page wires the quickstart, the hero and the demo to its own markup', async () => {
+test('the landing page wires the quickstart and the demo to its own markup', async () => {
   const page = createPage(markup('index.html'));
   page.media('(prefers-reduced-motion: reduce)', false);
   page.media('(prefers-color-scheme: light)', false);
-  const hero = /** @type {HTMLCanvasElement} */ (page.document.getElementById('hero-canvas'));
+  assert.equal(page.document.getElementById('hero-canvas'), null, 'the live demo is the only 3D view');
 
   // three reports the missing context itself, on the path this test exists to take.
   const complained = console.error;
@@ -66,9 +66,7 @@ test('the landing page wires the quickstart, the hero and the demo to its own ma
   }
   assert.equal(painted('quickstart-install').querySelectorAll('span').length, 0);
 
-  // No WebGL here, which is the path a browser without it takes: the scene is dropped and
-  // the demo keeps going without a viewport.
-  assert.equal(hero.isConnected, false);
+  // No WebGL here: the demo keeps going without a viewport.
   assert.equal(/** @type {HTMLCanvasElement} */ (page.document.getElementById('stage')).hidden, true);
 
   const tabs = [...page.document.querySelectorAll('#tabs .tab')];

@@ -1,14 +1,13 @@
 /**
- * The landing page's entry point: the shell, the scene behind the headline, and the demo.
+ * The landing page's entry point: the shell and the live demo.
  *
- * Each of the three is independent. A browser that cannot give us WebGL still gets a page
+ * The shell and demo are independent. A browser that cannot give us WebGL still gets a page
  * that reads, and a demo that fails to load a kernel still leaves the source on screen.
  */
 
 import './styles.css';
 
 import { initSite } from './site.js';
-import { Hero } from './hero.js';
 import { Demo } from './demo.js';
 import { QUICKSTART_CODE, QUICKSTART_INSTALL } from './quickstart.js';
 import { MCP_SETUP, MCP_SESSION } from './mcp.js';
@@ -43,18 +42,6 @@ for (const [id, session, prompt] of [
 ]) {
   const root = $(id);
   if (root) new Console(root, session, prompt).start();
-}
-
-const heroCanvas = /** @type {HTMLCanvasElement | null} */ ($('hero-canvas'));
-if (heroCanvas) {
-  try {
-    // Constructing it starts the loop, and it keeps itself alive through the listeners and
-    // the frame callback it registers, so nothing here needs to hold the instance.
-    new Hero(heroCanvas);
-  } catch {
-    // No WebGL. The wash over the canvas is a background in its own right.
-    heroCanvas.remove();
-  }
 }
 
 const root = $('demo');

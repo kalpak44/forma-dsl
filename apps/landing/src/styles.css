@@ -36,8 +36,6 @@
   --tok-const: #f07178;
 
   --grid-fine: rgb(255 255 255 / 3.2%);
-  --grid-bold: rgb(255 255 255 / 6%);
-  --grain: 3.5%;
   --shadow: 0 24px 60px rgb(0 0 0 / 45%);
 }
 
@@ -68,8 +66,6 @@
   --tok-const: #a72f3c;
 
   --grid-fine: rgb(20 30 45 / 4.5%);
-  --grid-bold: rgb(20 30 45 / 8%);
-  --grain: 2.2%;
   --shadow: 0 18px 44px rgb(60 48 30 / 14%);
 }
 
@@ -93,6 +89,7 @@ html {
 }
 
 body {
+  isolation: isolate;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -122,22 +119,41 @@ canvas { display: block; }
 }
 .skip:focus { top: 12px; }
 
-/* The drafting grid and the grain are one fixed layer each, painted over everything and
-   ignored by the pointer. Together they are what keeps a flat fill from reading as a slide. */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none;
+/* Slow contour lines suggest layers of a model, without another scene or canvas. */
+.ambient {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 100% 30%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 55%),
+    radial-gradient(ellipse at 0% 85%, color-mix(in srgb, var(--amber) 4%, transparent), transparent 45%);
+}
+.ambient svg { width: 100%; height: 100%; }
+.ambient-lines { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .16; }
+.ambient-lines-warm { stroke: var(--amber); opacity: .1; }
+.ambient-trace {
+  fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .35;
+  stroke-dasharray: 6 100; animation: contour-trace 40s linear infinite;
+}
+.ambient-drift { animation: contour-drift 26s ease-in-out infinite alternate; }
+.ambient-drift-slow { animation-duration: 34s; animation-direction: alternate-reverse; }
+.ambient-point { fill: var(--amber); opacity: .45; animation: contour-pulse 7s ease-in-out infinite alternate; }
+@keyframes contour-drift { from { transform: translate(0, -12px); } to { transform: translate(24px, 20px); } }
+@keyframes contour-trace { to { stroke-dashoffset: -1060; } }
+@keyframes contour-pulse { to { opacity: .15; } }
+@media (max-width: 680px) {
+  .ambient svg { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-drift, .ambient-trace, .ambient-point { animation: none; }
+}
+
+/* Keep the drafting grid inside the opening section, behind its content. */
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background-image:
     linear-gradient(var(--grid-fine) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px),
-    linear-gradient(var(--grid-bold) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-bold) 1px, transparent 1px);
-  background-size: 34px 34px, 34px 34px, 170px 170px, 170px 170px;
-  mask-image: linear-gradient(180deg, #000 0 42vh, transparent 80vh);
-}
-body::after {
-  content: ''; position: fixed; inset: 0; z-index: 3; pointer-events: none;
-  opacity: var(--grain); mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
 }
 
 /* --- shared type ---------------------------------------------------------------------- */
@@ -208,43 +224,30 @@ nav.site-nav a.cta:hover { border-color: var(--accent); color: var(--accent); }
 
 @media (max-width: 760px) { nav.site-nav a.hide-sm { display: none; } }
 
+@media (max-width: 380px) { nav.site-nav a[href="docs/"] { display: none; } }
+
 /* --- hero ---------------------------------------------------------------------------- */
 
 .hero {
   position: relative; isolation: isolate;
-  min-height: min(92vh, 860px);
-  display: grid; align-items: end;
-  padding: clamp(60px, 12vh, 140px) 0 clamp(28px, 5vh, 56px);
+  padding: clamp(42px, 6vw, 88px) 0 clamp(40px, 5vw, 72px);
   border-bottom: 1px solid var(--line);
 }
-
-/* The live scene sits behind everything, dimmed by a wash that also hides the seam where
-   the canvas stops. Its own colours come from the theme, so this only has to fade it. */
-#hero-canvas {
-  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
-  opacity: 0; transition: opacity 1.4s ease .2s;
-}
-#hero-canvas.ready { opacity: 1; }
-.hero::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(58% 62% at 25% 48%, var(--bg) 0 30%, color-mix(in srgb, var(--bg) 72%, transparent) 62%, transparent 86%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 62%, transparent) 0 16%, transparent 38%, var(--bg) 97%);
-}
+.hero > .wrap { max-width: 1480px; width: 100%; }
 
 .hero-grid {
   display: grid; gap: clamp(30px, 5vw, 60px);
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  align-items: end;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
 }
-@media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
 .eyebrow::after { content: ''; flex: 1; max-width: 120px; height: 1px; background: var(--line-strong); }
 
 h1.display {
   margin: 0 0 22px;
-  font-size: clamp(38px, 8.2vw, 88px); line-height: .96; letter-spacing: -.045em; font-weight: 700;
+  font-size: clamp(38px, 4.7vw, 68px); line-height: 1; letter-spacing: -.045em; font-weight: 700;
 }
 h1.display em { font-style: normal; color: var(--accent); }
 h1.display .thin { font-weight: 300; color: var(--muted); }
@@ -263,6 +266,28 @@ h1.display .thin { font-weight: 300; color: var(--muted); }
 .hero-features li + li { margin-top: 6px; }
 .hero-features li::marker { color: var(--accent); }
 .hero-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.hero-link {
+  display: inline-flex; gap: 12px; align-items: center; padding: 12px 8px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--text);
+  text-decoration: none;
+}
+.hero-link:hover { color: var(--accent); }
+.hero-preview { min-width: 0; scroll-margin-top: 85px; }
+.preview-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.preview-caption h2 { margin: 0; font-size: 15px; font-weight: 500; }
+.live-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+.live-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.preview-note { margin: 14px 0 0; max-width: 58ch; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.preview-details {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+  margin-top: 14px;
+  font: 11px var(--font-mono); color: var(--muted);
+}
+.preview-details b { font-weight: 400; }
+@media (max-width: 500px) {
+  header.site .bar { gap: 6px; }
+  nav.site-nav a { padding: 0 7px; font-size: 11px; }
+}
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .btn {
@@ -277,38 +302,7 @@ h1.display .thin { font-weight: 300; color: var(--muted); }
 .btn.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg-deep); }
 .btn svg { width: 15px; height: 15px; }
 
-/* The title block, as on a drawing sheet: the facts about the thing, in the corner, in a
-   ruled box. It is read from the package at build time, so it cannot go stale. */
-.titleblock {
-  border: 1px solid var(--line-strong);
-  background: color-mix(in srgb, var(--panel) 82%, transparent);
-  backdrop-filter: blur(6px);
-  box-shadow: var(--shadow);
-  font-family: var(--font-mono); font-size: 12px;
-}
-.titleblock dl { display: grid; grid-template-columns: auto 1fr; margin: 0; }
-.titleblock dt {
-  padding: 9px 14px; color: var(--muted); font-size: 10.5px; letter-spacing: .14em;
-  text-transform: uppercase; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
-}
-.titleblock dd {
-  margin: 0; padding: 9px 14px; color: var(--text); border-bottom: 1px solid var(--line);
-}
-.titleblock dt:last-of-type, .titleblock dd:last-of-type { border-bottom: 0; }
-.titleblock dd em { font-style: normal; color: var(--accent); }
-.titleblock .cap {
-  display: flex; justify-content: space-between; gap: 10px;
-  padding: 8px 14px; border-bottom: 1px solid var(--line-strong);
-  color: var(--muted); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
-}
-
-/* The grid and the grain above are fixed layers painted over the whole page, at z-index 2
-   and 3. They are what keeps a flat fill from reading as a slide, and over a background
-   that is the point - but over a panel you are meant to read, a grain at overlay blend is
-   just haze on the text. The panels below therefore sit above both of them.
-
-   Anything raised here needs a stacking context of its own, which is what `position` buys;
-   the registration marks move up to 5 so they stay the topmost decoration. */
+/* Panels sit above the opening section’s decorative grid. */
 .demo,
 .tty-wrap,
 .copy-wrap,
@@ -325,14 +319,6 @@ pre.code { position: relative; z-index: 4; }
 .regmarks i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
 .regmarks i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
 @media (max-width: 760px) { .regmarks { display: none; } }
-
-.scroll-hint {
-  display: flex; align-items: center; gap: 10px; margin-top: clamp(30px, 6vh, 64px);
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--muted); text-decoration: none;
-}
-.scroll-hint span { display: block; width: 44px; height: 1px; background: var(--line-strong); }
-.scroll-hint:hover { color: var(--accent); }
 
 /* --- code ---------------------------------------------------------------------------- */
 
@@ -363,7 +349,7 @@ pre.code {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   border: 1px solid var(--line-strong); background: var(--panel-2); box-shadow: var(--shadow);
 }
-@media (max-width: 940px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) { .demo { grid-template-columns: minmax(0, 1fr); } }
 
 .demo-head {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
@@ -372,7 +358,7 @@ pre.code {
 .demo-head .tabs { display: flex; flex-wrap: wrap; }
 .tab {
   appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
-  padding: 13px 14px; cursor: pointer; color: var(--muted);
+  padding: 13px 9px; cursor: pointer; color: var(--muted);
   font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
   transition: color .16s ease, border-color .16s ease;
 }
@@ -380,10 +366,10 @@ pre.code {
 .tab[aria-selected='true'] { color: var(--accent); border-bottom-color: var(--accent); }
 
 .demo-source { position: relative; border-right: 1px solid var(--line); min-width: 0; }
-@media (max-width: 940px) { .demo-source { border-right: 0; border-bottom: 1px solid var(--line); } }
+@media (max-width: 680px) { .demo-source { border-right: 0; border-bottom: 1px solid var(--line); } }
 .demo-source pre {
-  margin: 0; padding: 20px; height: 100%; min-height: 430px; max-height: 58vh; overflow: auto;
-  font-size: 12.6px; line-height: 1.66; white-space: pre; background: none; border: 0;
+  margin: 0; padding: 16px; height: 460px; overflow: auto;
+  font-size: 11.5px; line-height: 1.66; white-space: pre; background: none; border: 0;
 }
 /* The caret only exists while something is being typed, so it is an element rather than a
    pseudo-element on the last character. */
@@ -393,12 +379,14 @@ pre.code {
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-.demo-view { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
-#stage { width: 100%; height: 100%; min-height: 430px; cursor: grab; touch-action: none; }
+.demo-view { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; height: 460px; }
+/* Keep the drawing buffer out of grid sizing: resizing it must never grow its own box. */
+.demo-viewport { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 #stage:active { cursor: grabbing; }
 .demo-note {
   position: absolute; top: 14px; right: 16px; z-index: 2;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em;
   color: var(--muted);
 }
 
@@ -414,31 +402,32 @@ pre.code {
 .demo-dock .status.error { color: var(--err); }
 .demo-dock .stat { color: var(--muted); }
 .demo-dock .stat b { font-weight: 600; color: var(--text); }
+@media (max-width: 680px) {
+  .demo-source pre { height: 220px; }
+  .demo-view { height: 420px; }
+}
 
 /* --- spec grid ------------------------------------------------------------------------ */
 
-/* The rules between the cells are the grid's own gaps showing the container through, so
-   there is no last-column or last-row border to special-case. Three columns, because six
-   cells divide into three and into two but left an orphan row at four. */
+/* A short list with open space, rather than a table of competing boxes. */
 .specs {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px; background: var(--line); border: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 64px; max-width: 960px;
 }
-@media (max-width: 1040px) { .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .specs { grid-template-columns: minmax(0, 1fr); } }
-.spec { padding: 26px 24px 30px; background: var(--bg); }
-.spec h3 { margin: 0 0 10px; font-size: 15.5px; line-height: 1.35; letter-spacing: -.01em; }
-.spec p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.65; }
-.spec .n {
-  display: block; margin-bottom: 14px;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; color: var(--amber);
-}
+.spec h3 { margin: 0 0 10px; font-size: 16px; line-height: 1.5; letter-spacing: -.01em; }
+.spec p { max-width: 43ch; margin: 0; font-size: 16px; color: var(--muted); line-height: 1.65; }
 
 /* --- install -------------------------------------------------------------------------- */
 
 .install { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(26px, 4vw, 54px); align-items: start; }
 @media (max-width: 900px) { .install { grid-template-columns: minmax(0, 1fr); } }
 .install .lead-in { margin-bottom: .6em; }
+.start-steps { list-style: none; counter-reset: step; margin: 26px 0; padding: 0; }
+.start-steps li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; gap: 6px 12px; padding: 16px 0; }
+.start-steps li::before { content: counter(step, decimal-leading-zero); grid-row: span 2; font: 11px var(--font-mono); color: var(--amber); padding-top: 4px; }
+.start-steps li span { font-size: 14px; color: var(--text); }
+.start-steps li code { margin: 0; }
 .install ul { margin: 0 0 1.5em; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .install li { padding: 13px 2px; border-bottom: 1px solid var(--line); }
 .install li code {
@@ -508,9 +497,9 @@ pre.code {
 .tty-wrap > pre.code { border: 0; background: none; padding: 16px 18px; }
 pre.code.shell-line code::before { content: "$ "; color: var(--accent); }
 
-/* On the chrome bar rather than over the command, which is only one line long. The bar is
-   30px tall and the button is 23, so 4px from the top centres it. */
-.tty-wrap > .copy { top: 4px; right: 10px; }
+/* Let the bar center the button and dots together, including larger touch targets. */
+.copy-wrap > .tty-chrome { min-height: 34px; padding: 4px 10px; }
+.tty-chrome .copy { position: static; margin-left: auto; }
 .copy {
   position: absolute; top: 9px; right: 9px;
   background: var(--panel); border: 1px solid var(--line); color: var(--muted); cursor: pointer;
@@ -573,7 +562,7 @@ footer.site .colophon {
      takes an important annotation, which SonarCloud's CSS analysis reports rather than the
      conflict it hides. Naming them lets matching specificity and this rule's later place in
      the source do the same job. Keep the list in step with the motion above. */
-  .skip, nav.site-nav a, #theme, #hero-canvas, .btn, .tab, .caret,
+  .skip, nav.site-nav a, #theme, .btn, .tab, .caret,
   .tty-cmd.typing::after, .copy, .reveal {
     animation-duration: .001ms; animation-iteration-count: 1;
     transition-duration: .001ms;
@@ -600,3 +589,36 @@ footer.site .colophon {
 /* While the demo is dragging it itself, the control glows a little so it is clear that
    something is moving it - and that you may take it off them. */
 .param input[type='range'].auto { accent-color: var(--amber); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--amber) 55%, transparent)); }
+
+/* Phone controls keep their space even when a model has several parameters. */
+@media (max-width: 680px) {
+  header.site .bar { height: 64px; }
+  nav.site-nav a, #theme { min-height: 44px; }
+  #theme { width: 44px; flex-shrink: 0; }
+  .brand { gap: 5px; font-size: 13px; flex-shrink: 0; }
+  .brand svg { width: 18px; height: 18px; }
+  .hero { padding-top: 32px; }
+  .hero .actions { gap: 8px; }
+  .hero .btn, .hero-link { min-height: 48px; }
+  .hero-features { font-size: 16px; }
+  .demo-head { padding: 0 6px; gap: 0; }
+  .demo-head .tabs { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; }
+  .tab { flex-shrink: 0; min-height: 44px; padding: 12px; }
+  #replay { margin-left: auto; }
+  .demo-source pre { height: 220px; padding: 14px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .demo-view { height: 480px; }
+  .demo-dock { padding: 12px 14px; }
+  .dock-row { gap: 8px; }
+  .param { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .param input[type='range'] { grid-column: 1 / -1; height: 44px; margin: 0; touch-action: pan-y; }
+  .param-name, .param-value { font-size: 13px; }
+  .install > *, .stack, .copy-wrap { min-width: 0; }
+  pre.code { font-size: 13px; max-width: 100%; }
+  .copy { min-height: 44px; min-width: 52px; top: 0; }
+  .code-label + .copy + pre.code { padding-top: 48px; }
+  .tty-chrome { min-height: 46px; }
+  .copy-wrap > .tty-chrome { min-height: 52px; }
+  footer.site li a { display: inline-flex; align-items: center; min-height: 44px; }
+  footer.site li { margin-bottom: 0; }
+  .specs { gap: 28px; }
+}

@@ -30,6 +30,36 @@
 </head>
 
 <body>
+<div class="ambient" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <path id="contour-right" d="M1080 -140 C810 100 1490 90 1320 370 S1080 700 1730 790"/>
+      <path id="contour-left" d="M-220 240 C200 230 440 500 170 670 S110 1030 550 1160"/>
+    </defs>
+    <g class="ambient-drift">
+      <g class="ambient-lines">
+        <use href="#contour-right"/>
+        <use href="#contour-right" transform="translate(24 12)"/>
+        <use href="#contour-right" transform="translate(48 24)"/>
+        <use href="#contour-right" transform="translate(72 36)"/>
+        <use href="#contour-right" transform="translate(96 48)"/>
+        <use href="#contour-right" transform="translate(120 60)"/>
+      </g>
+      <use class="ambient-trace" href="#contour-right" transform="translate(48 24)"/>
+    </g>
+    <g class="ambient-drift ambient-drift-slow">
+      <g class="ambient-lines ambient-lines-warm">
+        <use href="#contour-left"/>
+        <use href="#contour-left" transform="translate(-22 18)"/>
+        <use href="#contour-left" transform="translate(-44 36)"/>
+        <use href="#contour-left" transform="translate(-66 54)"/>
+        <use href="#contour-left" transform="translate(-88 72)"/>
+      </g>
+      <circle class="ambient-point" cx="170" cy="670" r="3"/>
+      <circle class="ambient-point" cx="250" cy="460" r="2"/>
+    </g>
+  </svg>
+</div>
 <a class="skip" href="#demo">Skip to the demo</a>
 <div class="regmarks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
@@ -45,13 +75,9 @@
            under /forma-dsl/. Both are built by `npm run build` into sibling directories,
            so these are dead during `npm run dev` and only there. -->
       <a class="hide-sm" href="#demo">Demo</a>
-      <a class="hide-sm" href="#install">Quick start</a>
-      <a class="hide-sm" href="#reference">Reference</a>
-      <a class="hide-sm" href="#cli">CLI</a>
-      <a class="hide-sm" href="#mcp">MCP</a>
       <a href="docs/">Docs</a>
-      <a href="https://github.com/kalpak44/forma-dsl" rel="noopener">GitHub</a>
-      <a class="cta" href="editor/">Open the editor</a>
+      <a class="hide-sm" href="https://github.com/kalpak44/forma-dsl" rel="noopener">GitHub</a>
+      <a class="cta" href="editor/">Try the editor</a>
       <button id="theme" type="button" aria-label="Switch between the dark and light theme">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -64,10 +90,9 @@
 
   <!-- ===== hero ====================================================================== -->
   <section class="hero">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow"><span class="label">Declarative solid modelling</span></div>
+        <div class="eyebrow"><span class="label">3D models from text</span></div>
         <h1 class="display">A model is<br><em>a document</em><br><span class="thin">you can diff.</span></h1>
         <p class="lede">
           Build 3D models from readable text. Change dimensions, reuse shapes, and export
@@ -84,70 +109,53 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg>
             Try in your browser
           </a>
-          <a class="btn" href="#install">Quick start</a>
-          <a class="btn" href="https://github.com/kalpak44/forma-dsl" rel="noopener">
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5C3.8 14 3.3 12.7 3.3 12.7c-.3-.9-.8-1.1-.8-1.1-.7-.5 0-.5 0-.5.8 0 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1 0-.2-.3-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3.1-1.8 3.8-3.6 4 .3.3.6.8.6 1.6v2.3c0 .2.1.4.5.4A8 8 0 0 0 8 0z"/></svg>
-            GitHub
-          </a>
+          <a class="hero-link" href="#install">Quick start <span aria-hidden="true">↗</span></a>
         </div>
         <p class="hero-note">No install needed for the browser editor.</p>
-        <a class="scroll-hint" href="#demo"><span></span> Watch it build something</a>
       </div>
 
-      <!-- The title block on a drawing sheet: the facts about the thing, in the corner. -->
-      <div class="titleblock">
-        <div class="cap"><span>Sheet 01</span><span>forma-dsl</span></div>
-        <dl>
-          <dt>Package</dt><dd><em>npm i forma-dsl</em></dd>
-          <dt>Version</dt><dd data-fill="version">-</dd>
-          <dt>Kernel</dt><dd>Manifold · WASM</dd>
-          <dt>Runtime deps</dt><dd data-fill="deps">-</dd>
-          <dt>Output</dt><dd>Mesh · binary STL</dd>
-          <dt>Licence</dt><dd>MIT</dd>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== demo ====================================================================== -->
-  <section class="band" id="demo">
-    <div class="wrap">
-      <div class="rule reveal">
-        <span class="no">§ 02</span>
-        <h2>The language, running</h2>
-      </div>
-      <p class="lede reveal" style="margin-bottom: 28px">
-        Nothing here is a recording. The source types itself, and the solid beside it is the
-        real library compiling that text in your browser - the same code the editor runs.
-      </p>
-
-      <div class="demo reveal">
-        <div class="demo-head">
-          <div class="tabs" id="tabs" role="tablist" aria-label="Examples"></div>
-          <div class="grow"></div>
-          <button class="tab" id="replay" type="button">↻ replay</button>
+      <section class="hero-preview" id="demo" aria-labelledby="preview-title">
+        <div class="preview-caption">
+          <h2 id="preview-title">Text in. A 3D model out.</h2>
+          <span class="live-label">Live demo</span>
         </div>
+        <div class="demo">
+          <div class="demo-head">
+            <div class="tabs" id="tabs" role="tablist" aria-label="Examples"></div>
+            <div class="grow"></div>
+            <button class="tab" id="replay" type="button">↻ replay</button>
+          </div>
 
-        <div class="demo-source">
-          <pre id="source" aria-live="off"><code></code></pre>
-        </div>
+          <div class="demo-source">
+            <pre id="source" aria-live="off" tabindex="0" aria-label="Example source code"><code></code></pre>
+          </div>
 
-        <div class="demo-view">
-          <span class="demo-note">drag to orbit · move a slider</span>
-          <canvas id="stage"></canvas>
-          <div class="demo-dock">
-            <div class="dock-row">
-              <span class="status busy" id="status" role="status">waiting</span>
-              <div class="grow"></div>
-              <span class="stat">tris <b id="tris">-</b></span>
-              <span class="stat">solve <b id="ms">-</b></span>
+          <div class="demo-view">
+            <span class="demo-note">drag to orbit · move a slider</span>
+            <div class="demo-viewport">
+              <canvas id="stage"></canvas>
             </div>
-            <!-- Real controls, built from the parameters the typed document declares. The
-                 demo drags one itself; so can you. -->
-            <div class="params" id="params"></div>
+            <div class="demo-dock">
+              <div class="dock-row">
+                <span class="status busy" id="status" role="status">waiting</span>
+                <div class="grow"></div>
+                <span class="stat">tris <b id="tris">-</b></span>
+                <span class="stat">solve <b id="ms">-</b></span>
+              </div>
+              <!-- Real controls, built from the parameters the typed document declares. The
+                   demo drags one itself; so can you. -->
+              <div class="params" id="params"></div>
+            </div>
           </div>
         </div>
-      </div>
+        <p class="preview-note">Real code, running in your browser. Pick an example, drag the model, or move a slider.</p>
+        <div class="preview-details" aria-label="Package details">
+          <span>forma-dsl <b data-fill="version">-</b></span>
+          <span>Node + browser</span>
+          <span>STL export</span>
+          <span>MIT licence</span>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -155,39 +163,24 @@
   <section class="band" id="reference">
     <div class="wrap">
       <div class="rule reveal">
-        <span class="no">§ 03</span>
         <h2>What you get</h2>
       </div>
       <div class="specs reveal">
         <div class="spec">
-          <span class="n">01</span>
-          <h3>Parameters, not constants</h3>
-          <p>A <code>param</code> block declares a typed input with bounds. The editor reads them and builds the controls; your build script passes them in.</p>
+          <h3>Change dimensions easily</h3>
+          <p>Define a size once. Change it with a slider in the editor or pass a new value from a script.</p>
         </div>
         <div class="spec">
-          <span class="n">02</span>
-          <h3>Components that compose</h3>
-          <p>Name a parameterised block once and call it like any builtin. Nesting is the operator: children in a row are a union, and that is the whole rule.</p>
+          <h3>Reuse your shapes</h3>
+          <p>Turn a shape into a named component. Use it again with different sizes, then combine it with other shapes.</p>
         </div>
         <div class="spec">
-          <span class="n">03</span>
-          <h3>Content-addressed geometry</h3>
-          <p>Every node carries a 128-bit digest of its content. A component used twenty times is one node, evaluated once - and an edit re-solves only what changed.</p>
-        </div>
-        <div class="spec">
-          <span class="n">04</span>
           <h3>Errors that point at a line</h3>
-          <p>Every failure carries a source location, so the editor underlines the mistake instead of printing a stack trace at you.</p>
+          <p>Find the problem where it happened. The editor points to the line that needs fixing.</p>
         </div>
         <div class="spec">
-          <span class="n">05</span>
-          <h3>One runtime dependency</h3>
-          <p>Just <code>manifold-3d</code>. Hand-written TypeScript declarations ship with the package, so the API is typed from either language.</p>
-        </div>
-        <div class="spec">
-          <span class="n">06</span>
-          <h3>Node and browser, same code</h3>
-          <p>Render to a mesh for a viewer or to binary STL for a slicer. No build step, no platform branch, no headless browser in CI.</p>
+          <h3>Use the same model anywhere</h3>
+          <p>Preview a model in your browser or build it in Node. Export an STL file to open in your 3D printing software.</p>
         </div>
       </div>
     </div>
@@ -197,54 +190,34 @@
   <section class="band" id="install">
     <div class="wrap">
       <div class="rule reveal">
-        <span class="no">§ 04</span>
-        <h2>Start in a minute</h2>
+        <h2>Your first STL files</h2>
       </div>
       <div class="install reveal">
         <div>
-          <p>Install it, write a document, and hand the parts to a viewer or a slicer. One
-            context is reused across renders: the digest cache is what makes the second one
-            cheap, and <code>collect</code> is what keeps a long run bounded.</p>
-
-          <p class="lead-in">Three calls carry most of the work:</p>
-          <ul>
-            <li>
-              <code>render(source, options)</code>
-              <b>Compiles a document and evaluates one model into parts, each carrying a mesh
-                for a renderer and the solid it came from.</b>
-            </li>
-            <li>
-              <code>describeParameters(source)</code>
-              <b>Reads the declared inputs without solving anything. It is how the editor
-                builds its controls, and how a build script knows what it may pass.</b>
-            </li>
-            <li>
-              <code>toBinarySTL(part.concrete)</code>
-              <b>A buffer a slicer will open, written straight to disk or handed to the
-                browser as a download.</b>
-            </li>
-          </ul>
-
-          <p>The same document renders in CI. There is no browser to drive and no display to
-            fake: the kernel is WebAssembly, so a part that comes out of your laptop comes
-            out of a runner too, and a pull request can check the geometry rather than the
-            code that produced it.</p>
-
-          <p><a href="docs/">The reference manual</a> covers every declaration, block,
-            function and error, each with usage and troubleshooting - and
-            <a href="editor/">the editor</a> runs the whole thing in the browser with no install
-            at all.</p>
+          <p>Use Node.js 22.13 or later. Install the package, save the example as
+            <code>build.mjs</code>, then run it.</p>
+          <ol class="start-steps">
+            <li><span>Install</span><code>npm install forma-dsl</code></li>
+            <li><span>Save the example</span><code>build.mjs</code></li>
+            <li><span>Run</span><code>node build.mjs</code></li>
+          </ol>
+          <p>You’ll get three STL files: <code>part-10.stl</code>, <code>part-20.stl</code>,
+            and <code>part-30.stl</code>. Each has a different height.</p>
+          <p>Open them in your 3D printing software, or change the example to build your own shape.</p>
+          <p><a href="docs/">Read the full reference ↗</a></p>
         </div>
         <div class="stack">
           <div class="tty-wrap copy-wrap">
-            <div class="tty-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
-            <button class="copy" id="copy-install" type="button" data-copy="quickstart-install">copy</button>
+            <div class="tty-chrome">
+              <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+              <button class="copy" id="copy-install" type="button" data-copy="quickstart-install" aria-label="Copy install command">copy</button>
+            </div>
             <pre class="code shell-line" id="quickstart-install"><code></code></pre>
           </div>
           <div class="copy-wrap">
-            <span class="code-label">build.js</span>
+            <span class="code-label">build.mjs</span>
             <button class="copy" id="copy" type="button" data-copy="quickstart">copy</button>
-            <pre class="code" id="quickstart"><code></code></pre>
+            <pre class="code" id="quickstart" tabindex="0" aria-label="Build example"><code></code></pre>
           </div>
         </div>
       </div>
@@ -255,43 +228,20 @@
   <section class="band" id="cli">
     <div class="wrap">
       <div class="rule reveal">
-        <span class="no">§ 05</span>
-        <h2>Or build it from a Makefile</h2>
+        <h2>Build from the command line</h2>
       </div>
       <div class="install reveal">
         <div>
-          <p><a href="https://www.npmjs.com/package/forma-dsl-cli" rel="noopener"><code>forma-dsl-cli</code></a>
-            is the same kernel with no browser around it. <code>forma render part.forma -o
-            part.stl</code> solves a document and writes a binary STL, which is what puts a
-            <code>.forma</code> file in a build, a CI job or a release pipeline.</p>
-
-          <p class="lead-in">Three commands, and the pipe is the point:</p>
+          <p>Use <a href="https://www.npmjs.com/package/forma-dsl-cli" rel="noopener"><code>forma-dsl-cli</code></a>
+            to turn a <code>.forma</code> file into an STL file. Add it to a build script
+            or run it in CI.</p>
           <ul>
-            <li>
-              <code>forma render</code>
-              <b>Solves a document and writes the STL. <code>-o -</code> sends it to stdout
-                and keeps the summary on stderr, so it pipes into whatever comes next.</b>
-            </li>
-            <li>
-              <code>forma params</code>
-              <b>The document describing itself, as a table or as <code>--json</code> - which
-                is how a script builds every variant without being told what they are.</b>
-            </li>
-            <li>
-              <code>forma models</code>
-              <b>Names the models a document declares, so <code>--model</code> can be given
-                one that exists.</b>
-            </li>
+            <li><code>forma render</code><b>Build a model and save its STL file.</b></li>
+            <li><code>forma params</code><b>List the dimensions and other inputs you can change.</b></li>
+            <li><code>forma models</code><b>List the models in a file.</b></li>
           </ul>
-
-          <p>Three exit codes, because a script has to tell them apart: <code>0</code> worked,
-            <code>1</code> the document did not build, <code>2</code> the invocation was
-            wrong. A failure prints as <code>file:line:column:</code> with the source and a
-            caret under the column - where an editor and a CI annotation can both find it.</p>
-
-          <p>It knows nothing about the language itself. Every block it accepts and every
-            error it reports comes from the same package the editor and the server import, so
-            a block added to the language is one it renders without being told.</p>
+          <p>If a build fails, the error shows the file, line, and column to check.</p>
+          <p><a href="docs/">Read the CLI guide ↗</a></p>
         </div>
         <div class="tty-wrap">
           <div class="tty-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -306,51 +256,35 @@
   <section class="band" id="mcp">
     <div class="wrap">
       <div class="rule reveal">
-        <span class="no">§ 06</span>
-        <h2>Or describe it, and let a model write it</h2>
+        <h2>Build with an AI assistant</h2>
       </div>
       <div class="install reveal">
         <div>
-          <p><a href="https://www.npmjs.com/package/forma-dsl-mcp" rel="noopener"><code>forma-dsl-mcp</code></a>
-            is a <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol</a>
-            server over stdio. It carries the language - the guide, the block reference, the
-            worked examples and the full manual - and it runs the geometry kernel, so the
-            model it is talking to is answered with a solved part rather than with its own
-            guess about one.</p>
-
-          <p class="lead-in">Three tools, and the measurements are the point:</p>
+          <p>Describe the part you want. The
+            <a href="https://www.npmjs.com/package/forma-dsl-mcp" rel="noopener"><code>forma-dsl-mcp</code></a>
+            server gives your AI assistant the language guide and tools to build, check,
+            and export the model.</p>
           <ul>
-            <li>
-              <code>forma_write</code>
-              <b>Builds the document and, only if it renders, writes it. What comes back is a
-                table of every part with its bounding box, volume, triangle count and genus -
-                so "is this the size I asked for, and is it actually a solid?" is answered
-                before the work is handed over.</b>
-            </li>
-            <li>
-              <code>forma_read</code>
-              <b>Reads a document back and builds it, so an existing file can be measured
-                before it is edited.</b>
-            </li>
-            <li>
-              <code>forma_export_stl</code>
-              <b>Renders a part - or every part union - straight to binary STL.</b>
-            </li>
+            <li><code>forma_write</code><b>Check that a model builds before saving it. Report its size and volume.</b></li>
+            <li><code>forma_read</code><b>Read and measure an existing model before editing it.</b></li>
+            <li><code>forma_export_stl</code><b>Export the finished model as an STL file.</b></li>
           </ul>
-
-          <p>A document that does not render is refused rather than written, and a part that
-            silently solved to nothing is called out by name. Where the model guesses a block
-            or an attribute that does not exist, the refusal names every one that does.</p>
-
-          <p>Where the files go is the client's decision, not the server's: it asks over MCP's
-            <a href="https://modelcontextprotocol.io/specification/basic/roots" rel="noopener">roots</a>
-            capability and reads and writes only inside the directories it is handed.</p>
+          <p>The assistant gets measurements from the real model. Files stay inside the
+            folders shared by your MCP client.</p>
+          <p><a href="docs/">Read the MCP setup guide ↗</a></p>
+          <p>The Forma 3D Modeling skill gives your AI assistant a step-by-step workflow
+            to build models, check their measurements, and export STL files.</p>
+          <a class="btn" href="https://www.agensi.io/skills/forma-3d-modeling" rel="noopener">
+            Get the AI skill on Agensi <span aria-hidden="true">↗</span>
+          </a>
         </div>
         <div class="stack">
-          <div class="copy-wrap">
-            <span class="code-label">shell</span>
-            <button class="copy" id="copy-mcp" type="button" data-copy="mcp-setup">copy</button>
-            <pre class="code" id="mcp-setup"><code></code></pre>
+          <div class="tty-wrap copy-wrap">
+            <div class="tty-chrome">
+              <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+              <button class="copy" id="copy-mcp" type="button" data-copy="mcp-setup" aria-label="Copy MCP setup commands">copy</button>
+            </div>
+            <pre class="code" id="mcp-setup" tabindex="0" aria-label="MCP setup commands"><code></code></pre>
           </div>
           <div class="tty-wrap">
             <div class="tty-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
