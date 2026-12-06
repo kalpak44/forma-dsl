@@ -22,10 +22,11 @@ export default defineConfig({
     sourcemap: true,
 
     rollupOptions: {
-      // Three pages, one build: the legal pages share the shell, the theme and the
+      // Four pages, one build: the gallery and legal pages share the shell, theme and
       // stylesheet with the landing page, so they are entries rather than a second app.
       input: {
         index: fileURLToPath(new URL('index.html', import.meta.url)),
+        gallery: fileURLToPath(new URL('gallery.html', import.meta.url)),
         privacy: fileURLToPath(new URL('privacy.html', import.meta.url)),
         terms: fileURLToPath(new URL('terms.html', import.meta.url)),
       },

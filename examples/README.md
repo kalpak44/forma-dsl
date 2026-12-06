@@ -7,6 +7,19 @@ read, rendered, and then taken apart by moving a parameter.
 | --- | --- | --- |
 | [`red-car.forma`](red-car.forma) | A toy car: a body with wheel arches cut into it, a cabin split around a band of glass, lights, and four wheels placed from a list | `body_color` `wheel_color` `glass_color` `length` `width` `wheel_radius` |
 | [`christmas-tree.forma`](christmas-tree.forma) | A tree: a pot, a trunk, a stack of tiers, baubles on a golden-angle spiral, and a six-pointed star | `height` `tiers` `baubles` `foliage_color` `trunk_color` `pot_color` `bauble_color` `star_color` |
+| [`rainbow-arch.forma`](rainbow-arch.forma) | Repeated colored arches on a rounded stand | `bands` `depth` `stand_color` |
+| [`pocket-rocket.forma`](pocket-rocket.forma) | A coral and cream rocket with adjustable fins and windows | `fins` `windows` `body_color` `accent_color` `window_color` |
+| [`orbital-sculpture.forma`](orbital-sculpture.forma) | Three tilted rings around a golden sun | `ring_radius` `tilt` `ring_width` `sun_color` |
+| [`twist-vase.forma`](twist-vase.forma) | An open hexagonal vase with a twisted profile | `height` `twist` `sides` `color` |
+
+Explore the [model gallery](https://kalpak44.github.io/forma-dsl/gallery.html) to rotate these
+models, adjust their parameters, and copy source with your chosen values.
+
+To rebuild the gallery images and source data after changing an example:
+
+```bash
+npm run gallery:render -w @forma-dsl/landing
+```
 
 ## Rendering one
 

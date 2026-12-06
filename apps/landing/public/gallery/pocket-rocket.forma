@@ -1,0 +1,53 @@
+// A small rocket with adjustable fins, windows, and colors.
+param fins { type = number default = 3 min = 3 max = 5 step = 1 }
+param windows { type = number default = 1 min = 1 max = 3 step = 1 }
+param body_color { type = string default = "#f3e5cb" }
+param accent_color { type = string default = "#f07869" }
+param window_color { type = string default = "#65c8df" }
+
+model "rocket" {
+  part "hull" {
+    color = var.body_color
+    translate { offset = [0, 0, 18] cylinder { radius = 14 height = 54 segments = 64 } }
+  }
+  part "nose" {
+    color = var.accent_color
+    translate { offset = [0, 0, 72] cone { radius = 14 height = 28 segments = 64 } }
+  }
+  for i in range(0, var.windows) {
+    local window_z = 49 + (i - (var.windows - 1) / 2) * 14
+    part "window_rim_${i}" {
+      color = "#e8b44e"
+      translate {
+        offset = [0, -13.5, window_z]
+        rotate { x = 90 torus { radius = 5.2 tube_radius = 1.3 segments = 48 tube_segments = 12 } }
+      }
+    }
+    part "window_${i}" {
+      color = var.window_color
+      translate {
+        offset = [0, -14, window_z]
+        scale { factor = [1, 0.25, 1] sphere { radius = 4.3 segments = 48 } }
+      }
+    }
+  }
+  for i in range(0, var.fins) {
+    part "fin_${i}" {
+      color = var.accent_color
+      rotate {
+        z = i * 360 / var.fins
+        rotate {
+          x = 90
+          extrude {
+            height = 4 center = true
+            polygon { points = [[11, 0], [27, 0], [23, 18], [11, 34]] }
+          }
+        }
+      }
+    }
+  }
+  part "engine" {
+    color = "#7a90a7"
+    translate { offset = [0, 0, 10] cylinder { bottom_radius = 11 top_radius = 8 height = 10 segments = 48 } }
+  }
+}

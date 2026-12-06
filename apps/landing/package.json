@@ -8,6 +8,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "gallery:render": "node scripts/render-gallery.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

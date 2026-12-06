@@ -78,7 +78,7 @@
       <!-- Relative, not absolute: the same markup serves localhost and a project page
            under /forma-dsl/. Both are built by `npm run build` into sibling directories,
            so these are dead during `npm run dev` and only there. -->
-      <a class="hide-sm" href="#demo">Demo</a>
+      <a class="nav-gallery" href="gallery.html">Gallery</a>
       <a href="docs/">Docs</a>
       <a class="hide-sm" href="https://github.com/kalpak44/forma-dsl" rel="noopener">GitHub</a>
       <a class="cta" href="editor/">Try the editor</a>
@@ -187,6 +187,17 @@
           <p>Preview a model in your browser or build it in Node. Export an STL file to open in your 3D printing software.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="band gallery-section" id="gallery" data-gallery data-limit="3">
+    <div class="wrap">
+      <div class="gallery-section-head"><div><span class="label">Made with Forma</span>
+        <h2>A little code. A lot of character.</h2>
+        <p>Explore a model, play with its parameters, and copy the source to make it your own.</p></div>
+        <a class="hero-link" href="gallery.html">See all examples <span aria-hidden="true">↗</span></a></div>
+      <div class="gallery-grid" data-gallery-grid></div>
+      <noscript><p>Enable JavaScript to explore the gallery, or browse the <a href="https://github.com/kalpak44/forma-dsl/tree/main/examples">example sources on GitHub</a>.</p></noscript>
     </div>
   </section>
 
@@ -301,6 +312,32 @@
   </section>
 </main>
 
+<dialog class="gallery-inspector" id="gallery-inspector" aria-labelledby="model-title">
+  <div class="inspector-head">
+    <div><span class="label">Model explorer · read-only source</span><h2 id="model-title" data-model-title></h2></div>
+    <button class="inspector-close" data-close-model type="button" aria-label="Close model explorer">✕</button>
+  </div>
+  <p class="inspector-description" data-model-description></p>
+  <div class="inspector-workspace">
+    <section class="inspect-code" aria-label="Read-only model source">
+      <div class="inspect-toolbar"><span>source.forma <span class="readonly-badge">read only</span></span>
+        <button type="button" data-copy-model>Copy source</button></div>
+      <pre tabindex="0" aria-label="Model source code"><code data-model-source></code></pre>
+    </section>
+    <section class="inspect-result" aria-label="Rendered model and parameters">
+      <div class="model-viewport"><img data-model-image width="900" height="900" alt="">
+        <canvas data-model-canvas hidden aria-label="Interactive model preview. Drag to rotate and scroll to zoom."></canvas></div>
+      <p class="model-status" role="status" data-model-status>Loading model…</p>
+      <div class="model-parameters"><div class="parameter-heading"><h3>Make it yours</h3>
+        <button data-reset-model type="button">Reset</button></div>
+        <div class="model-controls" data-model-controls></div></div>
+    </section>
+  </div>
+  <div class="inspector-foot"><span>Change the controls. Copy the source. Keep what you make.</span>
+    <a data-model-editor>Open in editor ↗</a></div>
+</dialog>
+
+
 <footer class="site">
   <div class="inner">
     <div>
@@ -317,8 +354,8 @@
       <h4>Product</h4>
       <ul>
         <li><a href="editor/">Editor</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
         <li><a href="docs/">Reference</a></li>
-        <li><a href="#demo">Demo</a></li>
         <li><a href="#cli">Command line</a></li>
         <li><a href="#mcp">MCP server</a></li>
       </ul>

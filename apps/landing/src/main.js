@@ -6,6 +6,8 @@
  */
 
 import './styles.css';
+import './gallery.css';
+import { initGallery } from './gallery.js';
 
 import { initSite } from './site.js';
 import { Demo } from './demo.js';
@@ -15,6 +17,7 @@ import { Console, CLI_SESSION } from './console.js';
 import { segments, paint } from './highlight.js';
 
 initSite();
+initGallery(document.querySelector('[data-gallery]'));
 
 /**
  * @param {string} id An element id.

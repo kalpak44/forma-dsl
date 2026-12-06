@@ -1,0 +1,23 @@
+// A twisted hexagonal vase with an open top and a solid floor.
+param height { type = number default = 76 min = 40 max = 120 }
+param twist { type = angle default = 90 min = 0 max = 180 }
+param sides { type = number default = 6 min = 3 max = 10 step = 1 }
+param color { type = string default = "#a18ae8" }
+model "twist_vase" {
+  part "vase" {
+    color = var.color
+    difference {
+      extrude {
+        height = var.height twist = var.twist divisions = 64
+        regular_polygon { radius = 25 sides = var.sides }
+      }
+      translate {
+        offset = [0, 0, 3]
+        extrude {
+          height = var.height twist = var.twist divisions = 64
+          regular_polygon { radius = 20 sides = var.sides }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+// Five colored arches, built from one repeated 2D profile.
+param bands { type = number default = 5 min = 3 max = 7 step = 1 }
+param depth { type = number default = 12 min = 6 max = 24 step = 1 }
+param stand_color { type = string default = "#f4dfbd" }
+local colors = ["#f26b5b", "#f7ba45", "#70c6a4", "#55b9d1", "#9d86d9", "#ec9bb5", "#5488c7"]
+model "rainbow" {
+  part "stand" {
+    color = var.stand_color
+    extrude { height = 4 rounded_rect { size = [128, 28] radius = 6 center = true } }
+  }
+  for i in range(0, var.bands) {
+    part "arch_${i}" {
+      color = colors[i]
+      local r = 16 + i * 7
+      translate {
+        offset = [0, 0, 4]
+        rotate {
+          x = 90
+          extrude {
+            height = var.depth center = true
+            difference {
+              circle { radius = r segments = 96 }
+              circle { radius = r - 5 segments = 96 }
+              translate { offset = [0, -r] rect { size = [r * 2 + 2, r * 2] center = true } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
