@@ -255,6 +255,15 @@ h1.display .thin { font-weight: 300; color: var(--muted); }
 }
 .lede strong { font-weight: 400; color: var(--amber); }
 
+.hero .lede { margin-bottom: 18px; }
+.hero-features {
+  max-width: 54ch; margin: 0 0 28px; padding-left: 20px;
+  font-size: 15px; line-height: 1.6; color: var(--muted);
+}
+.hero-features li + li { margin-top: 6px; }
+.hero-features li::marker { color: var(--accent); }
+.hero-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .btn {
   display: inline-flex; align-items: center; gap: 9px;

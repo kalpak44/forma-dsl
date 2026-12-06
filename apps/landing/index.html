@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>forma-dsl - a declarative language for solid geometry</title>
-<meta name="description" content="Write a 3D model as text: parameters, blocks and expressions in an HCL-like syntax, solved by the Manifold CSG kernel in WebAssembly. Runs unchanged in Node and in the browser.">
+<meta name="description" content="Build 3D models from readable text. Change dimensions, reuse shapes, and export STL files for 3D printing. Try forma-dsl in your browser with no install.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0e13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f1ece1" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="forma-dsl - a declarative language for solid geometry">
-<meta property="og:description" content="Write a 3D model as text. Parametric blocks, reusable components, and a live preview solved by Manifold in WebAssembly.">
+<meta property="og:description" content="Build 3D models from readable text. Change dimensions, reuse shapes, and export STL files for 3D printing. Try it in your browser with no install.">
 <meta property="og:url" content="https://kalpak44.github.io/forma-dsl/">
 
 <!-- Inlined so the page costs no extra request and never logs a 404 for a missing icon. -->
@@ -45,6 +45,7 @@
            under /forma-dsl/. Both are built by `npm run build` into sibling directories,
            so these are dead during `npm run dev` and only there. -->
       <a class="hide-sm" href="#demo">Demo</a>
+      <a class="hide-sm" href="#install">Quick start</a>
       <a class="hide-sm" href="#reference">Reference</a>
       <a class="hide-sm" href="#cli">CLI</a>
       <a class="hide-sm" href="#mcp">MCP</a>
@@ -69,22 +70,27 @@
         <div class="eyebrow"><span class="label">Declarative solid modelling</span></div>
         <h1 class="display">A model is<br><em>a document</em><br><span class="thin">you can diff.</span></h1>
         <p class="lede">
-          forma-dsl writes geometry as configuration, in an HCL-like syntax you can already
-          read: declare <strong>parameters</strong>, nest <strong>blocks</strong>, reuse
-          <strong>components</strong>. The document is solved by the Manifold CSG kernel
-          compiled to WebAssembly - unchanged in Node and in the browser.
+          Build 3D models from readable text. Change dimensions, reuse shapes, and export
+          STL files for 3D printing. Keep your model in Git so you can track and review
+          every change.
         </p>
+        <ul class="hero-features">
+          <li>See your model update as you edit, with sliders to change its size.</li>
+          <li>Build models and export STL files from the <a href="#cli">command line</a>.</li>
+          <li>Let an AI assistant build and measure models with the <a href="#mcp">MCP server</a>.</li>
+        </ul>
         <div class="actions">
           <a class="btn primary" href="editor/">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg>
-            Open the editor
+            Try in your browser
           </a>
-          <a class="btn" href="docs/">Read the reference</a>
+          <a class="btn" href="#install">Quick start</a>
           <a class="btn" href="https://github.com/kalpak44/forma-dsl" rel="noopener">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5C3.8 14 3.3 12.7 3.3 12.7c-.3-.9-.8-1.1-.8-1.1-.7-.5 0-.5 0-.5.8 0 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1 0-.2-.3-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3.1-1.8 3.8-3.6 4 .3.3.6.8.6 1.6v2.3c0 .2.1.4.5.4A8 8 0 0 0 8 0z"/></svg>
             GitHub
           </a>
         </div>
+        <p class="hero-note">No install needed for the browser editor.</p>
         <a class="scroll-hint" href="#demo"><span></span> Watch it build something</a>
       </div>
 
