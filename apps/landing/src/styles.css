@@ -609,6 +609,33 @@ footer.site .colophon {
    something is moving it - and that you may take it off them. */
 .param input[type='range'].auto { accent-color: var(--amber); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--amber) 55%, transparent)); }
 
+/* Wider workspaces use the available width while prose keeps a readable line length. */
+@media (min-width: 1800px) {
+  .wrap, .hero > .wrap, header.site .bar, footer.site .inner, footer.site .colophon {
+    max-width: min(90vw, 2280px);
+  }
+  .hero { padding-block: 72px; }
+  .hero-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 72px; }
+  h1.display { font-size: clamp(72px, 2.7vw, 92px); }
+  .hero .lede { max-width: 44ch; font-size: clamp(21px, .85vw, 25px); }
+  .hero-features { max-width: 48ch; font-size: 18px; }
+  .preview-caption h2 { font-size: 18px; }
+  .demo-source pre, .demo-view { height: clamp(500px, 22vw, 620px); }
+  .demo-source pre { font-size: 13.5px; padding: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .preview-note { max-width: none; font-size: 14px; }
+  .preview-details { font-size: 12px; }
+  section.band { padding-block: clamp(80px, 4vw, 112px); }
+  .rule { margin-bottom: 36px; }
+  .rule h2 { font-size: 28px; }
+  .specs { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+  .spec h3 { font-size: 17px; }
+  .spec p { font-size: 18px; }
+  .install { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 72px; }
+  .install > div:first-child { max-width: 52ch; }
+  .install p { font-size: 18px; }
+  pre.code { font-size: 14px; }
+}
+
 /* Phone controls keep their space even when a model has several parameters. */
 @media (max-width: 680px) {
   header.site .bar { height: 64px; }
