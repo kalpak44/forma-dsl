@@ -15,7 +15,7 @@ export function sourceWithParameters(source, values) {
   for (const [name, value] of Object.entries(values)) {
     const declaration = program.params.get(name);
     const attribute = declaration?.attributes.find((item) => item.name === 'default');
-    if (!attribute || attribute.value.kind !== 'literal') continue;
+    if (attribute?.value.kind !== 'literal') continue;
     const index = tokens.findIndex((token) => token.loc.offset === attribute.loc.offset);
     const start = tokens[index + 2].loc.offset;
     const next = tokens[index + 3].loc.offset;
