@@ -13,7 +13,7 @@
 /** @import { CollectOptions, ContextStats, Kernel, Shape, Solid } from '../index.js' */
 /** @import { GeometryNode } from './node.js' */
 
-import { loadKernel } from './kernel.js';
+import { curveQuality, loadKernel } from './kernel.js';
 
 /**
  * How many unreachable entries `collect` keeps.
@@ -39,17 +39,19 @@ const UNARY = {
   simplify: (child, p) => child.simplify(p.tolerance),
   smooth: (child, p) => child.smoothOut(p.minSharpAngle, p.minSmoothness),
   trim: (child, p) => child.trimByPlane(p.normal, p.offset),
-  offset: (child, p) => child.offset(p.amount, p.joinType, p.miterLimit, p.segments),
+  offset: (child, p) => child.offset(
+    p.amount, p.joinType, p.miterLimit, curveQuality(p.segments),
+  ),
   projection: (child, p) => (p.type === 'slice' ? child.slice(p.z) : child.project()),
 
   // A degenerate extrusion or revolution is an empty solid rather than an error: it falls
   // out of a parameter reaching the end of its range, which a model should survive.
-  extrude: (child, p, { Manifold }) => (p.height <= 0
-    ? Manifold.cube([0, 0, 0])
+  extrude: (child, p, wasm) => (p.height <= 0
+    ? emptySolid(wasm)
     : child.extrude(p.height, p.divisions, p.twist, p.scaleTop, p.center)),
-  revolve: (child, p, { Manifold }) => (p.degrees <= 0
-    ? Manifold.cube([0, 0, 0])
-    : child.revolve(p.segments, p.degrees)),
+  revolve: (child, p, wasm) => (p.degrees <= 0
+    ? emptySolid(wasm)
+    : child.revolve(curveQuality(p.segments), p.degrees)),
 };
 
 /**
@@ -234,7 +236,7 @@ export class EvaluationContext {
 
     switch (node.kind) {
       case 'empty':
-        return node.dim === 2 ? CrossSection.square([0, 0]) : Manifold.cube([0, 0, 0]);
+        return node.dim === 2 ? CrossSection.square([0, 0]) : emptySolid(this.wasm);
 
       case 'boolean': {
         const parts = await this.#children(node);
@@ -275,9 +277,9 @@ export class EvaluationContext {
       case 'rect':
         return CrossSection.square(props.size, props.center);
       case 'circle':
-        return CrossSection.circle(props.radius, props.segments);
+        return CrossSection.circle(props.radius, curveQuality(props.segments));
       case 'polygon':
-        return CrossSection.ofPolygons(props.contours, props.fillRule);
+        return crossSection(this.wasm, props.contours, props.fillRule);
       default:
         throw new Error(`unknown 2D shape ${props.shape}`);
     }
@@ -294,15 +296,16 @@ export class EvaluationContext {
       case 'box':
         return Manifold.cube(props.size, props.center);
       case 'sphere':
-        return Manifold.sphere(props.radius, props.segments);
+        return Manifold.sphere(props.radius, curveQuality(props.segments));
       case 'cylinder':
         return Manifold.cylinder(
-          props.height, props.bottomRadius, props.topRadius, props.segments, props.center,
+          props.height, props.bottomRadius, props.topRadius,
+          curveQuality(props.segments), props.center,
         );
       case 'hull':
         return Manifold.hull(props.points);
       case 'mesh':
-        return Manifold.ofMesh(new this.wasm.Mesh(props.mesh));
+        return new Manifold(new this.wasm.Mesh(props.mesh));
       default:
         throw new Error(`unknown 3D shape ${props.shape}`);
     }
@@ -322,6 +325,55 @@ export class EvaluationContext {
     for (const entry of this.#cache.values()) free(entry.value);
     this.#cache.clear();
     this.#inFlight.clear();
+  }
+}
+
+/**
+ * Builds a cross-section with the fill rule the document asked for.
+ *
+ * Manifold 4.0 removed `CrossSection.ofPolygons` and its fill-rule argument. The constructor
+ * now applies the positive rule, with explicit even-odd and non-zero factories beside it. A
+ * negative rule is the positive rule over contours with their winding reversed, because
+ * negating every winding is what turns "inside" into "outside" for that rule.
+ *
+ * @param {Kernel} wasm The loaded kernel module.
+ * @param {import('manifold-3d').Polygons} contours The polygons to build.
+ * @param {'EvenOdd' | 'NonZero' | 'Positive' | 'Negative'} fillRule The winding rule.
+ * @returns {Shape} The cross-section.
+ */
+function crossSection(wasm, contours, fillRule) {
+  switch (fillRule) {
+    case 'EvenOdd':
+      return wasm.CrossSection.evenOdd(contours);
+    case 'NonZero':
+      return wasm.CrossSection.nonZero(contours);
+    case 'Negative': {
+      const polygons = /** @type {Array<Array<[number, number]>>} */ (
+        Array.isArray(contours[0]?.[0]) ? contours : [contours]
+      );
+      return new wasm.CrossSection(polygons.map((contour) => [...contour].reverse()));
+    }
+    default:
+      return new wasm.CrossSection(contours);
+  }
+}
+
+/**
+ * A valid empty 3D solid.
+ *
+ * Manifold 4.0 rejects a zero-sized cube, but extruding an empty cross-section gives an
+ * empty Manifold with no error. The temporary cross-section is freed because the returned
+ * solid does not own it.
+ *
+ * @param {Kernel} wasm The loaded kernel module.
+ * @returns {Solid} An empty solid the context can cache.
+ */
+function emptySolid(wasm) {
+  const section = wasm.CrossSection.square([0, 0]);
+  try {
+    return section.extrude(1);
+  } finally {
+    section.delete();
   }
 }
 
