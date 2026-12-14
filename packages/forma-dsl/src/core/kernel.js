@@ -2,12 +2,15 @@
  * Loading the Manifold WASM module, and the global knobs for curve resolution.
  *
  * One instance per page or process. Memoized here rather than left to each caller, because
- * two models evaluating concurrently at startup must not each start an instantiation - and
- * because the resolution controls below are global to the module, so there is nowhere else
- * they could honestly live.
+ * two models evaluating concurrently at startup must not each start an instantiation.
+ *
+ * Manifold 4.0 made curve resolution a per-call argument rather than module state, but the
+ * public API here is still global: the options are remembered and handed to every curved
+ * construction instead.
  */
 
 /** @import { Kernel, QualityOptions } from '../index.js' */
+/** @import { CircularQuality } from 'manifold-3d' */
 
 import ManifoldModule from 'manifold-3d';
 
@@ -17,6 +20,14 @@ import ManifoldModule from 'manifold-3d';
  * @type {Promise<Kernel> | null}
  */
 let modulePromise = null;
+
+/**
+ * The curve-resolution options every call should use when the shape did not name a segment
+ * count of its own. An empty object means the kernel's defaults.
+ *
+ * @type {{ minAngle?: number, minEdgeLength?: number, segments?: number }}
+ */
+let resolution = {};
 
 /**
  * Loads and sets up the Manifold WASM module, once per page or process.
@@ -59,10 +70,10 @@ export function loadKernel(options) {
  */
 export async function setQuality(options = {}) {
   const { minAngle, minEdgeLength, segments } = options;
-  const wasm = await loadKernel();
-  if (minAngle !== undefined) wasm.setMinCircularAngle(minAngle);
-  if (minEdgeLength !== undefined) wasm.setMinCircularEdgeLength(minEdgeLength);
-  if (segments !== undefined) wasm.setCircularSegments(segments);
+  await loadKernel();
+  if (minAngle !== undefined) resolution.minAngle = minAngle;
+  if (minEdgeLength !== undefined) resolution.minEdgeLength = minEdgeLength;
+  if (segments !== undefined) resolution.segments = segments;
 }
 
 /**
@@ -71,6 +82,20 @@ export async function setQuality(options = {}) {
  * @returns {Promise<void>} Resolves once the kernel has been loaded and reset.
  */
 export async function resetQuality() {
-  const wasm = await loadKernel();
-  wasm.resetToCircularDefaults();
+  await loadKernel();
+  resolution = {};
+}
+
+/**
+ * The quality argument for a curved construction.
+ *
+ * A shape that names its own segment count overrides the global options, matching the
+ * documented rule that `segments` on a shape wins. A segment count of zero asks for the
+ * global resolution, which may itself be a fixed count or the angle/length limits.
+ *
+ * @param {number} segments The shape's own segment count; 0 means use the global options.
+ * @returns {CircularQuality} The argument to pass to the kernel.
+ */
+export function curveQuality(segments) {
+  return segments > 0 ? segments : { ...resolution };
 }

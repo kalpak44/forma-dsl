@@ -270,6 +270,31 @@ function roundedRect(size, radius, segments) {
   const [w, h] = size;
   const r = Math.min(radius, w / 2, h / 2);
   if (r <= 0) return GeometryNode.shape(2, 'rect', { size: [w, h], center: true });
+
+  // The inner rectangle degenerates to a line when the radius is clamped to half the
+  // shorter side, which is exactly the stadium case. Manifold 4.0's 2D engine treats that
+  // zero-area rectangle as empty, so build the same shape from a band and two cap circles
+  // instead. Away from the boundary the offset below still gives the corners their arcs.
+  if (w - 2 * r <= 0 || h - 2 * r <= 0) {
+    const cap = (offset) => GeometryNode.transformed(
+      GeometryNode.shape(2, 'circle', { radius: r, segments }),
+      Transform.translation(offset, 2),
+    );
+    if (w - 2 * r <= 0 && h - 2 * r <= 0) return cap([0, 0]);
+    if (h - 2 * r <= 0) {
+      return GeometryNode.union([
+        GeometryNode.shape(2, 'rect', { size: [w - 2 * r, h], center: true }),
+        cap([-(w / 2 - r), 0]),
+        cap([w / 2 - r, 0]),
+      ]);
+    }
+    return GeometryNode.union([
+      GeometryNode.shape(2, 'rect', { size: [w, h - 2 * r], center: true }),
+      cap([0, -(h / 2 - r)]),
+      cap([0, h / 2 - r]),
+    ]);
+  }
+
   const inner = GeometryNode.shape(2, 'rect', { size: [w - 2 * r, h - 2 * r], center: true });
   return GeometryNode.unary('offset', inner, {
     amount: r, joinType: 'Round', miterLimit: 2, segments,
