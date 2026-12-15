@@ -90,6 +90,9 @@ class Scope {
 
 /** A parsed document, indexed by what each declaration is for. */
 export class Program {
+  /** @type {any[]} Declared locals, in source order. */
+  locals = [];
+
   /**
    * @param {Document} document The parsed document.
    * @throws {FormaError} On a duplicate name, or a component that shadows a builtin.
@@ -97,8 +100,6 @@ export class Program {
   constructor(document) {
     /** @type {Map<string, any>} Declared params, in source order. */
     this.params = new Map();
-    /** @type {any[]} Declared locals, in source order. */
-    this.locals = [];
     /** @type {Map<string, NamedDeclaration>} Declared components. */
     this.components = new Map();
     /** @type {Map<string, NamedDeclaration>} Declared models. */
@@ -189,6 +190,12 @@ const MAX_DEPTH = 64;
 
 /** Turns a program into geometry nodes. */
 export class Evaluator {
+  /** @type {number} How deep into component calls evaluation currently is. */
+  depth = 0;
+
+  /** @type {number} How many blocks have been built so far, counted against the budget. */
+  built = 0;
+
   /**
    * Resolving the params and locals is part of construction, so every error about a missing
    * or unreadable input surfaces before any geometry is built.
@@ -210,8 +217,6 @@ export class Evaluator {
      * still be built into a node tree without loading the kernel.
      */
     this.context = context;
-    /** @type {number} How deep into component calls evaluation currently is. */
-    this.depth = 0;
 
     /**
      * How many blocks may be built before evaluation gives up, or null for no limit.
@@ -231,9 +236,6 @@ export class Evaluator {
 
     /** @type {AbortSignal | null} Checked at every block, so a caller can give up mid-build. */
     this.signal = signal;
-
-    /** @type {number} How many blocks have been built so far, counted against the budget. */
-    this.built = 0;
 
     const root = new Scope();
     // Constants and type names are in scope before any param default is read, so a default

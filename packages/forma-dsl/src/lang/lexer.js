@@ -74,22 +74,27 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r';
  * arguments made each of them harder to read than the grammar it implements.
  */
 class Lexer {
+  /** @type {Token[]} Tokens produced so far. */
+  tokens = [];
+
+  /** @type {number} Offset of the next character. */
+  i = 0;
+
+  /** @type {number} Line of the next character, counting from 1. */
+  line = 1;
+
+  /** @type {number} Column of the next character, counting from 1. */
+  column = 1;
+
+  /** @type {boolean} Whether a line break has been passed since the last token. */
+  sawNewline = false;
+
   /**
    * @param {string} source The document.
    */
   constructor(source) {
     /** @type {string} The document being scanned. */
     this.source = source;
-    /** @type {Token[]} Tokens produced so far. */
-    this.tokens = [];
-    /** @type {number} Offset of the next character. */
-    this.i = 0;
-    /** @type {number} Line of the next character, counting from 1. */
-    this.line = 1;
-    /** @type {number} Column of the next character, counting from 1. */
-    this.column = 1;
-    /** @type {boolean} Whether a line break has been passed since the last token. */
-    this.sawNewline = false;
   }
 
   /** @returns {SourceLocation} Where the cursor is. */

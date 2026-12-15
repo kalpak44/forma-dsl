@@ -78,6 +78,9 @@ export class Demo {
   /** @type {Record<string, number>} The parameter values the current document is solved with. */
   #params = {};
 
+  /** @type {Stage | null} The viewport, or null where WebGL is unavailable. */
+  stage = null;
+
   /**
    * @param {object} elements The parts of the page the demo drives.
    * @param {HTMLElement} elements.root The demo panel, watched for the first scroll into view.
@@ -96,8 +99,6 @@ export class Demo {
     /** @type {typeof elements} The elements the demo writes to. */
     this.el = elements;
 
-    /** @type {Stage | null} The viewport, or null where WebGL is unavailable. */
-    this.stage = null;
     try {
       this.stage = createStage(elements.canvas);
     } catch {

@@ -37,19 +37,21 @@ const BINARY_PRECEDENCE = {
  * only at the top level of an expression.
  */
 class Parser {
+  /** @type {number} Index of the next token. */
+  pos = 0;
+
+  /**
+   * @type {number} Depth of enclosing brackets. The newline rule that ends an attribute
+   * applies only at depth 0, so an array or a call can still span lines.
+   */
+  depth = 0;
+
   /**
    * @param {string} source The document, or one spliced expression from inside a string.
    */
   constructor(source) {
     /** @type {Token[]} The token stream. */
     this.tokens = tokenize(source);
-    /** @type {number} Index of the next token. */
-    this.pos = 0;
-    /**
-     * @type {number} Depth of enclosing brackets. The newline rule that ends an attribute
-     * applies only at depth 0, so an array or a call can still span lines.
-     */
-    this.depth = 0;
   }
 
   /** @returns {Token} The token about to be read. */
