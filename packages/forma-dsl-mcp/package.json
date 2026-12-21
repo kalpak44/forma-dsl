@@ -45,7 +45,7 @@
     "sync:reference": "node scripts/sync-reference.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "forma-dsl": "^0.6.9",
     "zod": "^4.6.7"
   }
